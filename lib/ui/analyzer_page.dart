@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../engine/engine_service.dart';
 import '../engine/uci.dart';
 import '../game/game_controller.dart';
+import 'about_page.dart';
 
 const _suggestionArrow = Color(0xCC15781B);
 
@@ -89,6 +90,9 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
               'new' => _newGame(),
               'white' => _chooseSide(Side.white),
               'black' => _chooseSide(Side.black),
+              'about' => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+                ),
               _ => null,
             },
             itemBuilder: (_) => [
@@ -104,6 +108,8 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                 checked: game.mySide == Side.black,
                 child: const Text('I play Black'),
               ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(value: 'about', child: Text('About & licences')),
             ],
           ),
         ],

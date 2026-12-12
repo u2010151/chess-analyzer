@@ -1,17 +1,38 @@
-# chess_analyzer
+# Chess Analyzer
 
-Chess analyzer that suggests your next move
+A chess analyzer for iOS and Android. Enter the moves of a game for both
+sides on an interactive board, and the app suggests your next move. All
+analysis runs on the device with Stockfish.
 
-## Getting Started
+## Development
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter test
+flutter build ios --simulator   # iOS Simulator build
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Release checklist
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- [ ] Publish this source code in a public repository and set
+      `sourceCodeUrl` in `lib/app_info.dart` (required by the GPL).
+- [ ] Replace the placeholder app icon in `assets/icon/` if you have a designed one,
+      then run `dart run flutter_launcher_icons`.
+- [ ] Test a release build on a real iPhone.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Licence
+
+Copyright (C) 2026 the Chess Analyzer authors.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See [LICENSE](LICENSE).
+
+## Credits
+
+- [Stockfish](https://stockfishchess.org) 19 chess engine,
+  Copyright (C) 2004-2026 The Stockfish developers, GPL-3.0.
+- [chessground](https://github.com/lichess-org/flutter-chessground) and
+  [dartchess](https://github.com/lichess-org/dartchess) from lichess.org, GPL-3.0.
+- Merida piece set by Armando Hernández Marroquín.
