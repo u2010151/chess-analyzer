@@ -1,0 +1,433 @@
+import 'dart:math' as math;
+
+import 'package:chessground/chessground.dart';
+import 'package:dartchess/dartchess.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../engine/engine_service.dart';
+import '../engine/uci.dart';
+import '../game/game_controller.dart';
+
+const _suggestionArrow = Color(0xCC15781B);
+
+class AnalyzerPage extends StatefulWidget {
+  const AnalyzerPage({super.key});
+
+  @override
+  State<AnalyzerPage> createState() => _AnalyzerPageState();
+}
+
+class _AnalyzerPageState extends State<AnalyzerPage> {
+  final game = GameController();
+  final engine = EngineService();
+  late final ChessboardController board;
+  Side orientation = Side.white;
+
+  @override
+  void initState() {
+    super.initState();
+    board = ChessboardController(game: _gameData());
+    game.addListener(_onGameChanged);
+    engine.start();
+    _analyzeCurrent();
+  }
+
+  @override
+  void dispose() {
+    game.removeListener(_onGameChanged);
+    game.dispose();
+    board.dispose();
+    engine.dispose();
+    super.dispose();
+  }
+
+  GameData _gameData() {
+    final pos = game.position;
+    return GameData(
+      fen: pos.fen,
+      lastMove: game.lastMove,
+      playerSide: pos.isGameOver ? PlayerSide.none : PlayerSide.both,
+      sideToMove: pos.turn,
+      kingSquareInCheck: pos.isCheck ? pos.board.kingOf(pos.turn) : null,
+      validMoves: makeLegalMoves(pos),
+    );
+  }
+
+  void _onGameChanged() {
+    board.updatePosition(_gameData(), resetPremove: true);
+    _analyzeCurrent();
+    setState(() {});
+  }
+
+  void _analyzeCurrent() {
+    final pos = game.position;
+    engine.analyze(pos.isGameOver ? null : pos.fen);
+  }
+
+  void _newGame() {
+    game.reset();
+  }
+
+  void _chooseSide(Side side) {
+    game.setMySide(side);
+    setState(() => orientation = side);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Chess Analyzer'),
+        actions: [
+          IconButton(
+            tooltip: 'Flip board',
+            icon: const Icon(Icons.swap_vert),
+            onPressed: () => setState(() => orientation = orientation.opposite),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (v) => switch (v) {
+              'new' => _newGame(),
+              'white' => _chooseSide(Side.white),
+              'black' => _chooseSide(Side.black),
+              _ => null,
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'new', child: Text('New game')),
+              const PopupMenuDivider(),
+              CheckedPopupMenuItem(
+                value: 'white',
+                checked: game.mySide == Side.white,
+                child: const Text('I play White'),
+              ),
+              CheckedPopupMenuItem(
+                value: 'black',
+                checked: game.mySide == Side.black,
+                child: const Text('I play Black'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final boardSize = math.min(constraints.maxWidth, constraints.maxHeight * 0.58);
+            return ValueListenableBuilder<Analysis?>(
+              valueListenable: engine.analysis,
+              builder: (context, analysis, _) {
+                final pos = game.position;
+                final current = analysis != null && analysis.fen == pos.fen ? analysis : null;
+                final best = current?.lines.firstOrNull;
+                final showArrow = best != null && game.isMyTurn && !pos.isGameOver;
+                final bestMove = showArrow ? Move.parse(best.pv.first) : null;
+                return Column(
+                  children: [
+                    _EvalBar(line: best, turn: pos.turn, width: boardSize),
+                    Chessboard(
+                      size: boardSize,
+                      controller: board,
+                      orientation: orientation,
+                      settings: const ChessboardSettings(
+                        colorScheme: ChessboardColorScheme.green,
+                        pieceAssets: PieceSet.meridaAssets,
+                      ),
+                      onMove: (move, {viaDragAndDrop}) => game.play(move),
+                      shapes: {
+                        if (bestMove case NormalMove(:final from, :final to))
+                          Arrow(color: _suggestionArrow, orig: from, dest: to),
+                      },
+                    ),
+                    Expanded(
+                      child: _AnalysisPanel(
+                        game: game,
+                        analysis: current,
+                        engineStatus: engine.status,
+                      ),
+                    ),
+                    _MoveList(game: game),
+                    _NavBar(game: game),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Score of [line] from White's point of view, as text and as a 0..1 share.
+({String text, double white}) _whiteEval(EngineLine line, Side turn) {
+  final sign = turn == Side.white ? 1 : -1;
+  if (line.mate != null) {
+    final m = line.mate! * sign;
+    return (text: m > 0 ? '#$m' : '-#${-m}', white: m > 0 ? 1.0 : 0.0);
+  }
+  final cp = line.cp! * sign;
+  final white = 1 / (1 + math.exp(-0.004 * cp));
+  final pawns = cp / 100;
+  return (text: '${pawns > 0 ? '+' : ''}${pawns.toStringAsFixed(2)}', white: white);
+}
+
+class _EvalBar extends StatelessWidget {
+  const _EvalBar({required this.line, required this.turn, required this.width});
+
+  final EngineLine? line;
+  final Side turn;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final eval = line == null ? null : _whiteEval(line!, turn);
+    final share = eval?.white ?? 0.5;
+    return SizedBox(
+      width: width,
+      height: 20,
+      child: Stack(
+        children: [
+          Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                width: width * share,
+                color: const Color(0xFFF0F0F0),
+              ),
+              Expanded(child: Container(color: const Color(0xFF404040))),
+            ],
+          ),
+          if (eval != null)
+            Positioned.fill(
+              child: Align(
+                alignment: share >= 0.5 ? Alignment.centerLeft : Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    eval.text,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: share >= 0.5 ? Colors.black87 : Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnalysisPanel extends StatelessWidget {
+  const _AnalysisPanel({required this.game, required this.analysis, required this.engineStatus});
+
+  final GameController game;
+  final Analysis? analysis;
+  final ValueNotifier<EngineStatus> engineStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final pos = game.position;
+
+    if (pos.isGameOver) {
+      final text = pos.isCheckmate
+          ? 'Checkmate. ${pos.turn == Side.white ? 'Black' : 'White'} wins.'
+          : pos.isStalemate
+              ? 'Stalemate. The game is a draw.'
+              : 'Draw by insufficient material.';
+      return Center(child: Text(text, style: theme.textTheme.titleMedium));
+    }
+
+    return ValueListenableBuilder<EngineStatus>(
+      valueListenable: engineStatus,
+      builder: (context, status, _) {
+        if (status == EngineStatus.error) {
+          return const Center(child: Text('The chess engine could not start.'));
+        }
+        final lines = analysis?.lines ?? const [];
+        final best = lines.firstOrNull;
+        final bestSan = best == null ? null : pvToSan(pos, best.pv, max: 1).firstOrNull;
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          children: [
+            if (game.isMyTurn) ...[
+              Text('Your move', style: theme.textTheme.labelLarge),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      bestSan == null ? 'Thinking…' : 'Best: $bestSan',
+                      style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  if (best != null)
+                    FilledButton.tonal(
+                      onPressed: () => game.playUci(best.pv.first),
+                      child: const Text('Play it'),
+                    ),
+                ],
+              ),
+            ] else ...[
+              Text("Opponent's move", style: theme.textTheme.labelLarge),
+              const SizedBox(height: 4),
+              Text(
+                "Play your opponent's reply on the board.",
+                style: theme.textTheme.titleMedium,
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              analysis == null || lines.isEmpty
+                  ? 'Analysing…'
+                  : 'Depth ${analysis!.depth}${analysis!.finished ? '' : ' · analysing…'}',
+              style: theme.textTheme.bodySmall,
+            ),
+            const Divider(),
+            for (final line in lines)
+              _LineTile(
+                line: line,
+                pos: pos,
+                onTap: () => game.playUci(line.pv.first),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LineTile extends StatelessWidget {
+  const _LineTile({required this.line, required this.pos, required this.onTap});
+
+  final EngineLine line;
+  final Position pos;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final eval = _whiteEval(line, pos.turn);
+    final sans = pvToSan(pos, line.pv, max: 8);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 56,
+              child: Text(eval.text, style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            Expanded(child: Text(formatLine(pos, sans), maxLines: 2, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MoveList extends StatefulWidget {
+  const _MoveList({required this.game});
+
+  final GameController game;
+
+  @override
+  State<_MoveList> createState() => _MoveListState();
+}
+
+class _MoveListState extends State<_MoveList> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(covariant _MoveList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients && widget.game.cursor == widget.game.moves.length) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final game = widget.game;
+    final moves = game.moves;
+    final theme = Theme.of(context);
+    if (moves.isEmpty) {
+      return const SizedBox(
+        height: 40,
+        child: Center(child: Text('Make the first move on the board.')),
+      );
+    }
+    return SizedBox(
+      height: 40,
+      child: ListView.builder(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        itemCount: moves.length,
+        itemBuilder: (context, i) {
+          final ply = i + 1;
+          final selected = ply == game.cursor;
+          final label = i.isEven ? '${i ~/ 2 + 1}. ${moves[i].san}' : moves[i].san;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+            child: ChoiceChip(
+              label: Text(label),
+              selected: selected,
+              showCheckmark: false,
+              visualDensity: VisualDensity.compact,
+              labelStyle: theme.textTheme.bodyMedium,
+              onSelected: (_) => game.goTo(ply),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NavBar extends StatelessWidget {
+  const _NavBar({required this.game});
+
+  final GameController game;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        IconButton(
+          tooltip: 'Start',
+          icon: const Icon(Icons.first_page),
+          onPressed: game.canGoBack ? () => game.goTo(0) : null,
+        ),
+        IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.chevron_left),
+          onPressed: game.canGoBack ? game.back : null,
+        ),
+        IconButton(
+          tooltip: 'Forward',
+          icon: const Icon(Icons.chevron_right),
+          onPressed: game.canGoForward ? game.forward : null,
+        ),
+        IconButton(
+          tooltip: 'Latest',
+          icon: const Icon(Icons.last_page),
+          onPressed: game.canGoForward ? () => game.goTo(game.moves.length) : null,
+        ),
+      ],
+    );
+  }
+}
