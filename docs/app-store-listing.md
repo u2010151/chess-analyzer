@@ -133,6 +133,11 @@ No account or sign-in is needed. The board opens at the starting position with W
 ## Also needed in App Store Connect
 
 - **Screenshots** for the 6.9-inch iPhone display (1320 × 2868 pixels): at
-  least 1 and up to 10. These can be taken from the iPhone 17 Pro Max simulator.
+  least 1 and up to 10. Four are ready in `docs/screenshots/app-store/`
+  (taken on the iPhone 17 Pro Max simulator, no transparency), in upload order:
+  1. `01-best-move.png`: Italian Game, Stockfish suggests c3
+  2. `02-finds-mate.png`: Stockfish spots Qxf7# (mate in 1)
+  3. `03-play-black.png`: playing Black in the Sicilian, board flipped
+  4. `04-dark-mode.png`: Queen's Gambit in dark mode
 - **Export compliance** is already answered in the app (`ITSAppUsesNonExemptEncryption = NO`),
   so App Store Connect won't ask.
