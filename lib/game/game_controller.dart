@@ -76,6 +76,31 @@ class GameController extends ChangeNotifier {
     _cursor = 0;
     notifyListeners();
   }
+
+  /// The moves played so far in UCI notation, for saving.
+  List<String> get movesUci => [for (final m in _moves) m.move.uci];
+
+  /// Replaces the game with [uciMoves] played from the starting position and
+  /// shows the position after [cursor] of them. Stops at the first move that
+  /// is not legal, so a damaged save still gives a valid game.
+  void restore(List<String> uciMoves, {required int cursor}) {
+    _positions
+      ..clear()
+      ..add(Chess.initial);
+    _moves.clear();
+    for (final uci in uciMoves) {
+      final parsed = Move.parse(uci);
+      if (parsed == null) break;
+      final pos = _positions.last;
+      final move = parsed is NormalMove ? pos.normalizeMove(parsed) : parsed;
+      if (!pos.isLegal(move)) break;
+      final (next, san) = pos.makeSan(move);
+      _positions.add(next);
+      _moves.add(PlayedMove(move, san));
+    }
+    _cursor = cursor.clamp(0, _moves.length);
+    notifyListeners();
+  }
 }
 
 /// Converts a UCI principal variation into SAN starting from [from].

@@ -5,7 +5,7 @@ saving or sending any data, e.g. if you add accounts, cloud sync, analytics or a
 
 # Chess Analyzer Privacy Policy
 
-**Effective date:** 12 December 2026
+**Effective date:** 13 December 2026
 
 This policy explains how the Chess Analyzer app ("the app") for iPhone and
 Android handles your information. The app is made by Mudassar ("we",
@@ -26,9 +26,14 @@ or advertising identifiers.
 ## Your games and positions
 
 The moves you enter and the analysis the app produces are processed entirely
-on your device by the built-in Stockfish chess engine. They are kept in your
-device's memory only while you use the app, are not saved, and are never sent
-to us or to anyone else.
+on your device by the built-in Stockfish chess engine. They are never sent to
+us or to anyone else.
+
+So that you can carry on where you left off, the app saves the game you are
+entering (its moves, the side you play and which way up the board is) in its
+own private storage on your device. Starting a new game replaces it, and
+uninstalling the app deletes it. Your device may include it in its own backups,
+such as iCloud or Google backups, which are under your control.
 
 ## Internet access
 

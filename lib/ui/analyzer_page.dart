@@ -7,12 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import '../engine/engine_service.dart';
 import '../engine/uci.dart';
 import '../game/game_controller.dart';
+import '../game/game_store.dart';
 import 'about_page.dart';
 
 const _suggestionArrow = Color(0xCC15781B);
 
 class AnalyzerPage extends StatefulWidget {
-  const AnalyzerPage({super.key});
+  const AnalyzerPage({super.key, this.store, this.saved});
+
+  /// Where the game is saved after every change. Null means it is not saved.
+  final GameStore? store;
+
+  /// The game to continue, as saved the last time the app ran.
+  final SavedGame? saved;
 
   @override
   State<AnalyzerPage> createState() => _AnalyzerPageState();
@@ -27,6 +34,11 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   @override
   void initState() {
     super.initState();
+    if (widget.saved case final saved?) {
+      game.restore(saved.moves, cursor: saved.cursor);
+      game.mySide = saved.mySide;
+      orientation = saved.orientation;
+    }
     board = ChessboardController(game: _gameData());
     game.addListener(_onGameChanged);
     engine.start();
@@ -58,6 +70,16 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     board.updatePosition(_gameData(), resetPremove: true);
     _analyzeCurrent();
     setState(() {});
+    _save();
+  }
+
+  void _save() {
+    widget.store?.save(SavedGame(
+      moves: game.movesUci,
+      cursor: game.cursor,
+      mySide: game.mySide,
+      orientation: orientation,
+    ));
   }
 
   void _analyzeCurrent() {
@@ -70,8 +92,14 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   }
 
   void _chooseSide(Side side) {
-    game.setMySide(side);
     setState(() => orientation = side);
+    game.setMySide(side);
+    _save(); // also when only the board direction changed
+  }
+
+  void _flipBoard() {
+    setState(() => orientation = orientation.opposite);
+    _save();
   }
 
   @override
@@ -83,7 +111,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
           IconButton(
             tooltip: 'Flip board',
             icon: const Icon(Icons.swap_vert),
-            onPressed: () => setState(() => orientation = orientation.opposite),
+            onPressed: _flipBoard,
           ),
           PopupMenuButton<String>(
             onSelected: (v) => switch (v) {

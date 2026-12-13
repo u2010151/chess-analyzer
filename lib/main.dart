@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_info.dart';
+import 'game/game_store.dart';
 import 'ui/analyzer_page.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // The Stockfish package ships the GPL text but not Stockfish's own notice,
   // so add it to the in-app licence list.
   LicenseRegistry.addLicense(() async* {
@@ -18,11 +20,18 @@ void main() {
       'any later version.\n\nhttps://stockfishchess.org',
     );
   });
-  runApp(const ChessAnalyzerApp());
+  // Continue the game from last time before the first frame, so the board
+  // never flashes the starting position.
+  final store = GameStore();
+  final saved = await store.load();
+  runApp(ChessAnalyzerApp(store: store, saved: saved));
 }
 
 class ChessAnalyzerApp extends StatelessWidget {
-  const ChessAnalyzerApp({super.key});
+  const ChessAnalyzerApp({super.key, this.store, this.saved});
+
+  final GameStore? store;
+  final SavedGame? saved;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +47,7 @@ class ChessAnalyzerApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const AnalyzerPage(),
+      home: AnalyzerPage(store: store, saved: saved),
     );
   }
 }

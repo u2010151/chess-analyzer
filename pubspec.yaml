@@ -38,6 +38,7 @@ dependencies:
   chessground: ^11.1.1
   dartchess: ^0.15.0
   multistockfish: ^0.7.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

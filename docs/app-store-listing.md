@@ -75,6 +75,7 @@ EXPLORE AND REVIEW
 • Go back to any move and try something different. The app analyzes the new line straight away.
 • Tap a candidate line to play its first move.
 • Flip the board whenever you like.
+• Close the app and pick up the game where you left off.
 
 POWERED BY STOCKFISH
 The analysis comes from Stockfish 19, one of the strongest chess engines in the world, running directly on your iPhone.
@@ -121,7 +122,7 @@ Sign-in required: **No**.
 Notes:
 
 ```text
-No account or sign-in is needed. The board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app makes no network connections.
+No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The app makes no network connections.
 ```
 
 ## App Privacy
