@@ -1,0 +1,138 @@
+# App Store listing: Chess Analyzer 1.0
+
+Text to paste into App Store Connect. Each field is in its own box so it can be
+copied as-is. Replace anything in [BRACKETS] first:
+
+- [DEVELOPER NAME]: your name or company, as it appears on your developer account
+- [SOURCE CODE URL]: the public repository (also set in `lib/app_info.dart`)
+- [SUPPORT URL]: a page where users can reach you, e.g. the repository's issues page
+- [PRIVACY POLICY URL]: where `docs/privacy-policy.md` is published
+
+Keep the App Store text about iPhone only. Apple rejects listings that mention
+other platforms such as Android.
+
+## App Information
+
+### Name (max 30 characters)
+
+```text
+Chess Analyzer
+```
+
+App names must be unique on the App Store, and "Chess Analyzer" may be taken.
+Alternatives that fit: `Chess Analyzer: Next Move`, `Next Move: Chess Analyzer`,
+`Best Move: Chess Analyzer`.
+
+### Subtitle (max 30 characters)
+
+```text
+Find your best next move
+```
+
+### Category
+
+- Primary: **Games**, with subcategories **Board** and **Strategy**, where people
+  look for chess apps
+- Secondary: **Education**
+
+### Content rights
+
+Choose **Yes**, the app contains third-party content, and **Yes**, you have the
+rights to use it. The app includes open-source software and artwork (Stockfish,
+chessground, dartchess and the Merida piece set) used under their GPL licences.
+
+### Age rating
+
+Answer **No** or **None** to every question. The app has no violence, mature
+themes, gambling, contests, user-generated content, messaging, advertising or
+web access. Expected rating: **4+**.
+
+## Version 1.0
+
+### Promotional text (max 170 characters)
+
+```text
+Replaying a game or exploring a line? Enter the moves for both sides and get a suggested next move from Stockfish, right on your iPhone. No account, works offline.
+```
+
+### Description (max 4,000 characters)
+
+```text
+Chess Analyzer suggests what to play next.
+
+Enter your move and your opponent's reply on the board, and the app analyzes the new position and recommends your next move. You control both sides, so you can follow a game you're replaying, look back over a game you've played, or explore how a position might develop.
+
+HOW IT WORKS
+• Choose whether you play White or Black.
+• Move the pieces for both sides by tapping or dragging.
+• On your turn, a green arrow shows the recommended move, with a one-tap "Play it" button.
+• See the top three candidate lines, each with its evaluation.
+• The evaluation bar shows who stands better at a glance.
+
+EXPLORE AND REVIEW
+• Step back and forward through the moves of the game.
+• Go back to any move and try something different. The app analyzes the new line straight away.
+• Tap a candidate line to play its first move.
+• Flip the board whenever you like.
+
+POWERED BY STOCKFISH
+The analysis comes from Stockfish 19, one of the strongest chess engines in the world, running directly on your iPhone.
+
+PRIVATE AND OFFLINE
+• Works without an internet connection.
+• No account, no sign-up, no ads, no tracking.
+• Your games stay on your device.
+
+OPEN SOURCE
+Chess Analyzer is open-source software released under the GNU General Public License v3. Source code: [SOURCE CODE URL]
+
+FAIR PLAY
+Chess Analyzer is for studying and reviewing games. Using it during a game you are playing breaks the fair-play rules of chess sites, clubs and tournaments.
+```
+
+### Keywords (max 100 characters)
+
+```text
+best,move,next,engine,analysis,analyse,evaluation,position,board,opening,review,study,offline,hint
+```
+
+Words in the app name ("chess", "analyzer") are already searchable, so they
+are not repeated. "Stockfish" is left out on purpose: Apple rejects keywords
+that use other products' names, though the description may say what powers the
+app.
+
+### Support URL
+
+```text
+[SUPPORT URL]
+```
+
+### Copyright
+
+```text
+2026 [DEVELOPER NAME]
+```
+
+### App Review Information
+
+Sign-in required: **No**.
+
+Notes:
+
+```text
+No account or sign-in is needed. The board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app makes no network connections.
+```
+
+## App Privacy
+
+- Privacy policy URL: [PRIVACY POLICY URL]
+- "Do you or your third-party partners collect data from this app?": **No**.
+  The App Store will show **Data Not Collected**.
+- Tracking: **No**.
+
+## Also needed in App Store Connect
+
+- **Screenshots** for the 6.9-inch iPhone display (1320 × 2868 pixels): at
+  least 1 and up to 10. These can be taken from the iPhone 17 Pro Max simulator.
+- **Export compliance** is already answered in the app (`ITSAppUsesNonExemptEncryption = NO`),
+  so App Store Connect won't ask.
