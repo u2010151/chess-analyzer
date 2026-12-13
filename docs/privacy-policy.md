@@ -1,5 +1,4 @@
 <!--
-Before publishing: replace [DEVELOPER NAME], [CONTACT EMAIL] and [SOURCE CODE URL].
 Update this policy (and the effective date) whenever the app starts collecting,
 saving or sending any data, e.g. if you add accounts, cloud sync, analytics or ads.
 -->
@@ -9,7 +8,7 @@ saving or sending any data, e.g. if you add accounts, cloud sync, analytics or a
 **Effective date:** 12 December 2026
 
 This policy explains how the Chess Analyzer app ("the app") for iPhone and
-Android handles your information. The app is made by [DEVELOPER NAME] ("we",
+Android handles your information. The app is made by Mudassar ("we",
 "us").
 
 ## Summary
@@ -68,7 +67,8 @@ update this policy and change the effective date above.
 
 ## Contact
 
-Email: [CONTACT EMAIL]
+For questions about this policy or the app, open an issue at
+https://github.com/u2010151/chess-analyzer/issues.
 
 The app is open-source software. Its source code is available at
-[SOURCE CODE URL].
+https://github.com/u2010151/chess-analyzer.

@@ -1,12 +1,13 @@
 # App Store listing: Chess Analyzer 1.0
 
 Text to paste into App Store Connect. Each field is in its own box so it can be
-copied as-is. Replace anything in [BRACKETS] first:
+copied as-is.
 
-- [DEVELOPER NAME]: your name or company, as it appears on your developer account
-- [SOURCE CODE URL]: the public repository (also set in `lib/app_info.dart`)
-- [SUPPORT URL]: a page where users can reach you, e.g. the repository's issues page
-- [PRIVACY POLICY URL]: where `docs/privacy-policy.md` is published
+Links used below:
+
+- Source code: https://github.com/u2010151/chess-analyzer (also set in `lib/app_info.dart`)
+- Support: https://github.com/u2010151/chess-analyzer/issues
+- Privacy policy: https://github.com/u2010151/chess-analyzer/blob/main/docs/privacy-policy.md
 
 Keep the App Store text about iPhone only. Apple rejects listings that mention
 other platforms such as Android.
@@ -84,7 +85,7 @@ PRIVATE AND OFFLINE
 • Your games stay on your device.
 
 OPEN SOURCE
-Chess Analyzer is open-source software released under the GNU General Public License v3. Source code: [SOURCE CODE URL]
+Chess Analyzer is open-source software released under the GNU General Public License v3. Source code: https://github.com/u2010151/chess-analyzer
 
 FAIR PLAY
 Chess Analyzer is for studying and reviewing games. Using it during a game you are playing breaks the fair-play rules of chess sites, clubs and tournaments.
@@ -104,13 +105,13 @@ app.
 ### Support URL
 
 ```text
-[SUPPORT URL]
+https://github.com/u2010151/chess-analyzer/issues
 ```
 
 ### Copyright
 
 ```text
-2026 [DEVELOPER NAME]
+2026 Mudassar
 ```
 
 ### App Review Information
@@ -125,7 +126,7 @@ No account or sign-in is needed. The board opens at the starting position with W
 
 ## App Privacy
 
-- Privacy policy URL: [PRIVACY POLICY URL]
+- Privacy policy URL: https://github.com/u2010151/chess-analyzer/blob/main/docs/privacy-policy.md
 - "Do you or your third-party partners collect data from this app?": **No**.
   The App Store will show **Data Not Collected**.
 - Tracking: **No**.

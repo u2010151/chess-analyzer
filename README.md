@@ -14,8 +14,8 @@ flutter build ios --simulator   # iOS Simulator build
 
 ## Release checklist
 
-- [ ] Publish this source code in a public repository and set
-      `sourceCodeUrl` in `lib/app_info.dart` (required by the GPL).
+- [ ] Push this source code to https://github.com/u2010151/chess-analyzer
+      (required by the GPL; `sourceCodeUrl` in `lib/app_info.dart` already links there).
 - [ ] Replace the placeholder app icon in `assets/icon/` if you have a designed one,
       then run `dart run flutter_launcher_icons`.
 - [ ] Test a release build on a real iPhone.

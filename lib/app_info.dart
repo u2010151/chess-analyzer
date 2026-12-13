@@ -8,4 +8,4 @@ const appName = 'Chess Analyzer';
 /// Required before release: the app includes GPL-3.0 code (Stockfish,
 /// chessground, dartchess), so its own source must be published and linked
 /// from inside the app. Set this to the public repository URL.
-const sourceCodeUrl = '';
+const sourceCodeUrl = 'https://github.com/u2010151/chess-analyzer';
