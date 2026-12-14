@@ -194,8 +194,8 @@ void main() {
             endTime: 250,
             white: 'd',
             black: 'MagnusCarlsen',
-            fen: '8/8/8/8/8/8/k7/K7 w - - 0 1',
-            moves: '1. Kb1',
+            fen: 'k7/8/8/8/8/8/8/K6R w - - 0 1', // set up: loaded from there
+            moves: '1. Rh8+',
           ),
         ],
       },
@@ -228,19 +228,22 @@ void main() {
       ]);
       expect(requests.every((r) => r.headers['User-Agent'] == httpUserAgent), isTrue);
 
-      expect(games.map((g) => g.opponent), ['a', 'c', 'f', 'e']);
+      expect(games.map((g) => g.opponent), ['a', 'd', 'c', 'f', 'e']);
       final first = games.first;
       expect(first.moves, ['d2d4', 'd7d5']);
+      expect(first.startFen, isNull);
       expect(first.mySide, Side.white);
       expect(first.outcome, GameOutcome.won);
       expect(first.opponentRating, 1900);
       expect(first.speed, 'Rapid');
       expect(first.playedAt, DateTime.fromMillisecondsSinceEpoch(300 * 1000));
-      expect(games[1].mySide, Side.black);
-      expect(games[1].outcome, GameOutcome.drawn);
-      expect(games[1].speed, 'Blitz');
-      expect(games[2].outcome, GameOutcome.lost);
+      expect(games[1].startFen, 'k7/8/8/8/8/8/8/K6R w - - 0 1');
+      expect(games[1].moves, ['h1h8']);
+      expect(games[2].mySide, Side.black);
+      expect(games[2].outcome, GameOutcome.drawn);
+      expect(games[2].speed, 'Blitz');
       expect(games[3].outcome, GameOutcome.lost);
+      expect(games[4].outcome, GameOutcome.lost);
     });
 
     test('stops once it has enough games', () async {

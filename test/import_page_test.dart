@@ -90,6 +90,19 @@ void main() {
     expect(result()?.mySide, Side.black);
   });
 
+  testWidgets('imports a pasted game that starts from a set-up position', (tester) async {
+    final result = await openImport(tester);
+    await tester.enterText(
+      find.byType(TextField),
+      '[FEN "k7/8/8/8/8/8/8/K6R w - - 0 1"]\n\n1. Rh8+ Kb7',
+    );
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+
+    expect(result()?.moves, ['h1h8', 'a8b7']);
+    expect(result()?.startFen, 'k7/8/8/8/8/8/8/K6R w - - 0 1');
+  });
+
   testWidgets('knows your side in a pasted game from a username used before', (tester) async {
     SharedPreferences.setMockInitialValues({'import.username.lichess': 'Thibault'});
     final result = await openImport(tester);

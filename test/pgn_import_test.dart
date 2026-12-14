@@ -129,8 +129,24 @@ void main() {
     );
     expect(
       () => readPgn('[FEN "8/8/8/8/8/8/k7/K7 w - - 0 1"]\n\n1. Kb1'),
-      throwsImportError('set-up position'),
+      throwsImportError('not a possible chess position'),
     );
+    expect(
+      () => readPgn('[FEN "this is not a position"]\n\n1. e4'),
+      throwsImportError("can't be read"),
+    );
+  });
+
+  test('reads a game from a set-up position', () {
+    final game = readPgn(
+      '[SetUp "1"]\n[FEN "k7/8/8/8/8/8/8/K6R b - - 5 40"]\n\n40... Kb7 41. Rh7+',
+    ).single;
+    expect(game.startFen, 'k7/8/8/8/8/8/8/K6R b - - 5 40');
+    expect(game.moves, ['a8b7', 'h1h7']);
+    // The usual starting position, written out, is not a set-up one.
+    const usual = '[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]\n\n1. e4';
+    expect(readPgn(usual).single.startFen, isNull);
+    expect(readPgn('1. e4').single.startFen, isNull);
   });
 
   test('skips a broken game when another one can be read', () {

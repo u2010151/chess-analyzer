@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chess_analyzer/engine/uci.dart';
+import 'package:chess_analyzer/game/game_controller.dart';
 import 'package:chess_analyzer/review/game_review.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,17 @@ void main() {
       expect(moveAccuracy(40, 60), 100);
       expect(moveAccuracy(60, 50), closeTo(64.58, 0.01));
       expect(moveAccuracy(100, 0), 0);
+    });
+
+    test('gameAccuracy credits each move to the side that made it', () {
+      // White's chances: unchanged by the first move, then down to 10%.
+      const wins = [50.0, 50.0, 10.0];
+      final whiteFirst = gameAccuracy(wins);
+      expect(whiteFirst.white, 100); // 1. ... kept the chances
+      expect(whiteFirst.black, 100); // 1... ... raised Black's
+      final blackFirst = gameAccuracy(wins, firstMover: Side.black);
+      expect(blackFirst.black, 100);
+      expect(blackFirst.white, closeTo(15.9, 0.1)); // White's move threw them away
     });
 
     test('labelFor uses the 5 / 10 / 15 point limits', () {
@@ -248,9 +260,43 @@ void main() {
         moves: game.moves,
         evaluate: fakeEvaluate(game, queenBlunderLines),
       );
-      expect(review.isFor(queenBlunderMoves), isTrue);
-      expect(review.isFor([...queenBlunderMoves, 'g8f6']), isFalse);
-      expect(review.isFor(queenBlunderMoves.take(4).toList()), isFalse);
+      const start = Chess.initial;
+      expect(review.isFor(start, queenBlunderMoves), isTrue);
+      expect(review.isFor(start, [...queenBlunderMoves, 'g8f6']), isFalse);
+      expect(review.isFor(start, queenBlunderMoves.take(4).toList()), isFalse);
+      // The same moves from another starting position make another game.
+      final setUp = Chess.fromSetup(
+        Setup.parseFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 5'),
+      );
+      expect(review.isFor(setUp, queenBlunderMoves), isFalse);
+    });
+
+    test('a game from a set-up position with Black to move is reviewed', () async {
+      // Black: Kg8, Bc6. White: Kg1, Qd1. Black to move, at move 30.
+      final start = Chess.fromSetup(Setup.parseFen('6k1/8/2b5/8/8/8/8/3Q2K1 b - - 0 30'));
+      final game = GameController()..setUp(start);
+      expect(game.playUci('c6d5'), isTrue); // 30... Bd5
+      expect(game.playUci('d1d2'), isTrue); // 31. Qd2?? instead of taking it
+      // From the side to move's point of view, as the engine reports it.
+      final lines = [
+        (cp: 0, pv: ['c6d5']),
+        (cp: 0, pv: ['d1d5']),
+        (cp: 300, pv: ['d5c4']),
+      ];
+      final review = GameReview(
+        positions: game.positions,
+        moves: game.moves,
+        evaluate: fakeEvaluate(game, lines),
+      );
+      await review.run();
+      expect(review.isComplete, isTrue);
+      expect(review.moveAt(1)!.side, Side.black);
+      expect(review.moveAt(1)!.label, MoveLabel.best);
+      expect(review.moveAt(2)!.side, Side.white);
+      expect(review.moveAt(2)!.label, MoveLabel.blunder);
+      // The blunder counts against White, who made it.
+      expect(review.accuracy.black, 100);
+      expect(review.accuracy.white, lessThan(60));
     });
   });
 }

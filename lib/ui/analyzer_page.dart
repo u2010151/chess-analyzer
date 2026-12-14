@@ -2,14 +2,17 @@ import 'dart:math' as math;
 
 import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../engine/engine_service.dart';
 import '../engine/uci.dart';
 import '../game/game_controller.dart';
 import '../game/game_store.dart';
+import '../openings/opening_book.dart';
 import '../review/game_review.dart';
 import 'about_page.dart';
+import 'editor_page.dart';
 import 'import_page.dart';
 import 'review_page.dart';
 
@@ -42,11 +45,17 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   /// again at once.
   GameReview? _review;
 
+  /// Opening names, once loaded.
+  OpeningBook? _openings;
+
+  /// The opening of the game up to the move on screen.
+  Opening? _opening;
+
   @override
   void initState() {
     super.initState();
     if (widget.saved case final saved?) {
-      game.restore(saved.moves, cursor: saved.cursor);
+      game.restore(saved.moves, cursor: saved.cursor, startFen: saved.startFen);
       game.mySide = saved.mySide;
       orientation = saved.orientation;
     }
@@ -55,6 +64,22 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     engine.status.addListener(_onEngineStatus);
     engine.start();
     _analyzeCurrent();
+    _loadOpenings();
+  }
+
+  Future<void> _loadOpenings() async {
+    try {
+      final text = await rootBundle.loadString(openingsAsset, cache: false);
+      final openings = OpeningBook.parse(text);
+      if (!mounted) return;
+      setState(() {
+        _openings = openings;
+        _opening = openings.of(game.positions, game.cursor);
+      });
+    } catch (e) {
+      // The app works without opening names.
+      debugPrint('Opening names could not be loaded: $e');
+    }
   }
 
   @override
@@ -87,6 +112,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   }
 
   void _onGameChanged() {
+    _opening = _openings?.of(game.positions, game.cursor);
     board.updatePosition(_gameData(), resetPremove: true);
     _analyzeCurrent();
     setState(() {});
@@ -99,6 +125,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
       cursor: game.cursor,
       mySide: game.mySide,
       orientation: orientation,
+      startFen: game.startFen,
     ));
   }
 
@@ -114,7 +141,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   Future<void> _openReview() async {
     final previous = _review;
     final GameReview review;
-    if (previous != null && previous.isFor(game.movesUci)) {
+    if (previous != null && previous.isFor(game.start, game.movesUci)) {
       review = previous;
     } else {
       previous?.dispose();
@@ -131,7 +158,12 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     }
     final ply = await Navigator.of(context).push<int>(
       MaterialPageRoute(
-        builder: (_) => ReviewPage(review: review, mySide: game.mySide, orientation: orientation),
+        builder: (_) => ReviewPage(
+          review: review,
+          mySide: game.mySide,
+          orientation: orientation,
+          opening: _openings?.of(review.positions),
+        ),
       ),
     );
     if (!mounted) return;
@@ -155,8 +187,28 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     orientation = imported.mySide;
     game.mySide = imported.mySide;
     // Shows the final position, analyses it and saves the game.
-    game.restore(imported.moves, cursor: imported.moves.length);
+    game.restore(imported.moves, cursor: imported.moves.length, startFen: imported.startFen);
     await _openReview();
+  }
+
+  /// Opens the board editor on the position on screen, and starts a new game
+  /// from the position set up there.
+  Future<void> _setUpPosition() async {
+    final position = await Navigator.of(context).push<Position>(
+      MaterialPageRoute(
+        builder: (_) => EditorPage(
+          initial: game.position,
+          orientation: orientation,
+          replacesGame: game.moves.isNotEmpty,
+        ),
+      ),
+    );
+    if (position == null || !mounted) return;
+    // The app suggests moves for the side to move, with the board turned
+    // towards it.
+    orientation = position.turn;
+    game.mySide = position.turn;
+    game.setUp(position); // shows, analyses and saves it
   }
 
   void _chooseSide(Side side) {
@@ -191,6 +243,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
               'review' => _openReview(),
               'new' => _newGame(),
               'import' => _importGame(),
+              'setup' => _setUpPosition(),
               'white' => _chooseSide(Side.white),
               'black' => _chooseSide(Side.black),
               'about' => Navigator.of(context).push(
@@ -206,6 +259,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
               ),
               const PopupMenuItem(value: 'new', child: Text('New game')),
               const PopupMenuItem(value: 'import', child: Text('Import game')),
+              const PopupMenuItem(value: 'setup', child: Text('Set up position')),
               const PopupMenuDivider(),
               CheckedPopupMenuItem(
                 value: 'white',
@@ -260,6 +314,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                         onReview: _openReview,
                       ),
                     ),
+                    if (_opening case final opening?) _OpeningName(opening: opening),
                     _MoveList(game: game, onImport: _importGame),
                     _NavBar(game: game),
                   ],
@@ -465,6 +520,41 @@ class _LineTile extends StatelessWidget {
   }
 }
 
+/// The name of the opening the game is in, such as "C50 Italian Game".
+class _OpeningName extends StatelessWidget {
+  const _OpeningName({required this.opening});
+
+  final Opening opening;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Row(
+        children: [
+          Text(
+            opening.eco,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              opening.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MoveList extends StatefulWidget {
   const _MoveList({required this.game, required this.onImport});
 
@@ -500,6 +590,7 @@ class _MoveListState extends State<_MoveList> {
   Widget build(BuildContext context) {
     final game = widget.game;
     final moves = game.moves;
+    final positions = game.positions;
     final theme = Theme.of(context);
     if (moves.isEmpty) {
       return SizedBox(
@@ -523,7 +614,14 @@ class _MoveListState extends State<_MoveList> {
         itemBuilder: (context, i) {
           final ply = i + 1;
           final selected = ply == game.cursor;
-          final label = i.isEven ? '${i ~/ 2 + 1}. ${moves[i].san}' : moves[i].san;
+          // Numbered before White's moves, and before the first move when a
+          // set-up position has Black to move.
+          final before = positions[i];
+          final label = before.turn == Side.white
+              ? '${before.fullmoves}. ${moves[i].san}'
+              : i == 0
+              ? '${before.fullmoves}… ${moves[i].san}'
+              : moves[i].san;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
             child: ChoiceChip(

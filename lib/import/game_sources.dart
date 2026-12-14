@@ -22,10 +22,15 @@ class OnlineGame {
     required this.speed,
     required this.playedAt,
     this.opening,
+    this.startFen,
   });
 
   /// The moves in UCI notation, from the starting position.
   final List<String> moves;
+
+  /// The position the game starts from as FEN, when it was set up. Null for
+  /// the usual starting position.
+  final String? startFen;
 
   /// The side the player whose games were fetched played.
   final Side mySide;
@@ -284,9 +289,9 @@ class ChessComSource implements GameSource {
     }
     final pgn = game['pgn'];
     if (pgn is! String) return null;
-    final List<String> moves;
+    final PgnGameInfo read;
     try {
-      moves = readPgn(pgn).first.moves; // also turns down set-up positions
+      read = readPgn(pgn).first;
     } on PgnImportException {
       return null;
     }
@@ -294,7 +299,8 @@ class ChessComSource implements GameSource {
     final me = mySide == Side.white ? white : black;
     final them = mySide == Side.white ? black : white;
     return OnlineGame(
-      moves: moves,
+      moves: read.moves,
+      startFen: read.startFen,
       mySide: mySide,
       opponent: them['username'] as String? ?? 'Anonymous',
       opponentRating: them['rating'] is num ? (them['rating'] as num).toInt() : null,

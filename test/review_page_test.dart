@@ -1,3 +1,4 @@
+import 'package:chess_analyzer/openings/opening_book.dart';
 import 'package:chess_analyzer/review/game_review.dart';
 import 'package:chess_analyzer/ui/review_page.dart';
 import 'package:dartchess/dartchess.dart';
@@ -33,6 +34,7 @@ void main() {
                         review: review,
                         mySide: Side.black,
                         orientation: Side.black,
+                        opening: const Opening('C40', "King's Knight Opening"),
                       ),
                     ),
                   );
@@ -57,6 +59,7 @@ void main() {
     expect(find.text('${review.accuracy.black!.toStringAsFixed(1)}%'), findsOneWidget);
     expect(find.textContaining('Tap Next mistake'), findsOneWidget);
     expect(find.textContaining('Reviewing move'), findsNothing);
+    expect(find.text("C40 King's Knight Opening"), findsOneWidget);
   });
 
   testWidgets('Next mistake goes to the blunder and names the better move', (tester) async {

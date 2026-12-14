@@ -40,7 +40,8 @@ Find your best next move
 
 Choose **Yes**, the app contains third-party content, and **Yes**, you have the
 rights to use it. The app includes open-source software and artwork (Stockfish,
-chessground, dartchess and the Merida piece set) used under their GPL licences.
+chessground, dartchess and the Merida piece set) used under their GPL licences,
+and Lichess's list of opening names, which is in the public domain (CC0).
 
 ### Age rating
 
@@ -81,8 +82,13 @@ IMPORT YOUR GAMES
 • Or enter your Lichess or Chess.com username and pick one of your recent finished games.
 • The imported game opens straight in Game Review.
 
+SET UP ANY POSITION
+• Put pieces on the board to analyse a position from a book, a puzzle or a game played elsewhere.
+• Choose who is to move and whether castling is still allowed, or enter a FEN.
+
 EXPLORE AND REVIEW
 • Step back and forward through the moves of the game.
+• See the name of the opening you're in, from more than 3,800 named openings.
 • Go back to any move and try something different. The app analyzes the new line straight away.
 • Tap a candidate line to play its first move.
 • Flip the board whenever you like.
@@ -136,7 +142,7 @@ Sign-in required: **No**.
 Notes:
 
 ```text
-No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. After a few moves, tap the chart icon at the top (Review game): Stockfish checks every move, labels it from Best to Blunder and shows each side's accuracy. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The only feature that uses the internet is Import game (⋯ menu): paste any PGN, or open the Lichess tab and enter a public username such as thibault, or the Chess.com tab with MagnusCarlsen, then tap a game. It opens straight in Game Review. Only finished games are listed.
+No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, set up any position, or open About & licences. After a few moves, tap the chart icon at the top (Review game): Stockfish checks every move, labels it from Best to Blunder and shows each side's accuracy. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The only feature that uses the internet is Import game (⋯ menu): paste any PGN, or open the Lichess tab and enter a public username such as thibault, or the Chess.com tab with MagnusCarlsen, then tap a game. It opens straight in Game Review. Only finished games are listed.
 ```
 
 ## App Privacy

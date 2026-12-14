@@ -36,6 +36,10 @@ void main() {
       ),
     ));
 
+    // The opening's name, from the list that ships with the app.
+    await pumpUntilFound(tester, find.text("King's Knight Opening"));
+    expect(find.text('C40'), findsOneWidget);
+
     final review = find.byTooltip('Review game');
     await pumpUntilFound(tester, review.hitTestable());
     await tester.tap(review);
@@ -60,9 +64,36 @@ void main() {
     await tester.tap(find.text('Import'));
 
     await pumpUntilFound(tester, find.textContaining('Tap Next mistake'));
+    expect(find.text("C40 King's Knight Opening"), findsOneWidget);
     await tester.tap(find.text('Next mistake'));
     await pumpUntilFound(tester, find.text('?? Blunder'));
     expect(find.text('2… Qh4'), findsOneWidget);
+  });
+
+  testWidgets('a position set up on the board editor is analysed', (tester) async {
+    await waitForEngineSlot();
+    await tester.pumpWidget(const ChessAnalyzerApp());
+
+    final menu = find.byType(PopupMenuButton<String>);
+    await pumpUntilFound(tester, menu.hitTestable());
+    await tester.tap(menu);
+    await pumpUntilFound(tester, find.text('Set up position'));
+    await tester.tap(find.text('Set up position'));
+    await pumpUntilFound(tester, find.text('Analyse'));
+
+    // A back-rank mate in one, entered as FEN.
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await pumpUntilFound(tester, find.text('Enter FEN'));
+    await tester.tap(find.text('Enter FEN'));
+    await pumpUntilFound(tester, find.text('Load'));
+    await tester.enterText(find.byType(TextField), '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
+    await tester.tap(find.text('Load'));
+    await pumpUntilFound(tester, find.text('Analyse').hitTestable());
+    await tester.tap(find.text('Analyse'));
+
+    await pumpUntilFound(tester, find.text('Best: Ra8#'));
+    await tester.tap(find.text('Play it'));
+    await pumpUntilFound(tester, find.text('Checkmate. White wins.'));
   });
 }
 

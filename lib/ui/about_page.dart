@@ -19,8 +19,9 @@ class AboutPage extends StatelessWidget {
           Text(appName, style: theme.textTheme.headlineSmall),
           const SizedBox(height: 4),
           const Text(
-            'Enter the moves of a game for both sides and get a suggestion '
-            'for your next move. All analysis runs on your device.',
+            'Enter the moves of a game for both sides, or set up any position, '
+            'and get a suggestion for your next move. All analysis runs on '
+            'your device.',
           ),
           const SizedBox(height: 24),
           Text('Credits', style: theme.textTheme.titleMedium),
@@ -36,6 +37,11 @@ class AboutPage extends StatelessWidget {
           const _Credit(
             title: 'Merida pieces',
             detail: 'Piece set by Armando Hernández Marroquín, as distributed with chessground.',
+          ),
+          const _Credit(
+            title: 'Opening names',
+            detail: "From Lichess's list of chess openings "
+                '(github.com/lichess-org/chess-openings). Public domain (CC0).',
           ),
           const SizedBox(height: 24),
           Text('Licence', style: theme.textTheme.titleMedium),

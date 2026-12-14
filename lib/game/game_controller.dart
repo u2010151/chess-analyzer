@@ -12,6 +12,9 @@ class PlayedMove {
 /// Holds the game being entered on the board: every position reached, the
 /// moves between them, and which one is on screen.
 ///
+/// A game starts from the usual starting position, or from a position set up
+/// on the board editor.
+///
 /// Moving back and then playing a different move replaces the rest of the
 /// line, so you can explore alternatives from any point.
 class GameController extends ChangeNotifier {
@@ -23,6 +26,13 @@ class GameController extends ChangeNotifier {
   Side mySide = Side.white;
 
   Position get position => _positions[_cursor];
+
+  /// The position the game starts from.
+  Position get start => _positions.first;
+
+  /// The starting position as FEN if it was set up, or null if it is the
+  /// usual one.
+  String? get startFen => isUsualStart(start) ? null : start.fen;
 
   /// Every position of the game, the starting position first.
   List<Position> get positions => List.unmodifiable(_positions);
@@ -71,10 +81,14 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void reset() {
+  /// Starts a new game from the usual starting position.
+  void reset() => setUp(Chess.initial);
+
+  /// Starts a new game from [start], a position set up on the board editor.
+  void setUp(Position start) {
     _positions
       ..clear()
-      ..add(Chess.initial);
+      ..add(start);
     _moves.clear();
     _cursor = 0;
     notifyListeners();
@@ -83,13 +97,15 @@ class GameController extends ChangeNotifier {
   /// The moves played so far in UCI notation, for saving.
   List<String> get movesUci => [for (final m in _moves) m.move.uci];
 
-  /// Replaces the game with [uciMoves] played from the starting position and
-  /// shows the position after [cursor] of them. Stops at the first move that
-  /// is not legal, so a damaged save still gives a valid game.
-  void restore(List<String> uciMoves, {required int cursor}) {
+  /// Replaces the game with [uciMoves] played from [startFen] (the usual
+  /// starting position if null) and shows the position after [cursor] of
+  /// them. Stops at the first move that is not legal, and starts from the
+  /// usual position if [startFen] is not one, so a damaged save still gives a
+  /// valid game.
+  void restore(List<String> uciMoves, {required int cursor, String? startFen}) {
     _positions
       ..clear()
-      ..add(Chess.initial);
+      ..add(_readStart(startFen));
     _moves.clear();
     for (final uci in uciMoves) {
       final parsed = Move.parse(uci);
@@ -105,6 +121,25 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+Position _readStart(String? fen) {
+  if (fen == null) return Chess.initial;
+  try {
+    return Chess.fromSetup(Setup.parseFen(fen));
+  } on FenException {
+    return Chess.initial;
+  } on PositionSetupException {
+    return Chess.initial;
+  }
+}
+
+/// Whether [position] is the usual starting position, whatever its move
+/// counters say.
+bool isUsualStart(Position position) =>
+    position.board == Chess.initial.board &&
+    position.turn == Side.white &&
+    position.castles == Chess.initial.castles &&
+    position.epSquare == null;
 
 /// Converts a UCI principal variation into SAN starting from [from].
 /// Stops at the first move that is not legal (stale engine output).

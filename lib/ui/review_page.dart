@@ -5,6 +5,7 @@ import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/game_controller.dart';
+import '../openings/opening_book.dart';
 import '../review/game_review.dart';
 
 /// The engine's better move on the board: the same green as the main
@@ -32,9 +33,13 @@ class ReviewPage extends StatefulWidget {
     required this.review,
     required this.mySide,
     required this.orientation,
+    this.opening,
   });
 
   final GameReview review;
+
+  /// The opening the game was played in, if it has a name.
+  final Opening? opening;
 
   /// The side the user played. "Next mistake" goes through this side's moves.
   final Side mySide;
@@ -145,6 +150,7 @@ class _ReviewPageState extends State<ReviewPage> {
                   review: review,
                   ply: ply,
                   mySide: widget.mySide,
+                  opening: widget.opening,
                   onExplore: () => Navigator.of(context).pop(ply),
                 ),
                 _LabelTable(review: review, mySide: widget.mySide),
@@ -503,12 +509,14 @@ class _MoveDetail extends StatelessWidget {
     required this.ply,
     required this.mySide,
     required this.onExplore,
+    this.opening,
   });
 
   final GameReview review;
   final int ply;
   final Side mySide;
   final VoidCallback onExplore;
+  final Opening? opening;
 
   @override
   Widget build(BuildContext context) {
@@ -516,7 +524,24 @@ class _MoveDetail extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
     final List<Widget> children;
     if (ply == 0) {
-      children = [Text(_summary())];
+      children = [
+        if (opening case final opening?) ...[
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${opening.eco} ',
+                  style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
+                ),
+                TextSpan(text: opening.name),
+              ],
+            ),
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+        ],
+        Text(_summary()),
+      ];
     } else {
       final before = review.positions[ply - 1];
       final played = review.moves[ply - 1];
@@ -693,9 +718,12 @@ class _MoveText extends StatelessWidget {
     );
   }
 
+  /// "12. " before White's moves, and "12… " before the first move when a
+  /// set-up position has Black to move.
   String _number(int p) {
     final before = review.positions[p - 1];
-    return before.turn == Side.white ? '${before.fullmoves}. ' : '';
+    if (before.turn == Side.white) return '${before.fullmoves}. ';
+    return p == 1 ? '${before.fullmoves}… ' : '';
   }
 }
 

@@ -10,14 +10,18 @@ import '../import/remembered_names.dart';
 /// What the import page hands back: the moves to load and the side the user
 /// played.
 class ImportResult {
-  const ImportResult({required this.moves, required this.mySide});
+  const ImportResult({required this.moves, required this.mySide, this.startFen});
 
   /// The moves in UCI notation, from the starting position.
   final List<String> moves;
   final Side mySide;
+
+  /// The position the game starts from as FEN, if it was set up. Null for
+  /// the usual starting position.
+  final String? startFen;
 }
 
-typedef _OnImport = Future<void> Function(List<String> moves, Side mySide);
+typedef _OnImport = Future<void> Function(List<String> moves, Side mySide, String? startFen);
 
 /// Brings in a game to review: pasted as PGN, or picked from the user's recent
 /// games on Lichess or Chess.com.
@@ -60,7 +64,7 @@ class _ImportPageState extends State<ImportPage> {
     super.dispose();
   }
 
-  Future<void> _import(List<String> moves, Side mySide) async {
+  Future<void> _import(List<String> moves, Side mySide, String? startFen) async {
     if (widget.replacesGame) {
       final replace = await showDialog<bool>(
         context: context,
@@ -78,7 +82,7 @@ class _ImportPageState extends State<ImportPage> {
       );
       if (replace != true || !mounted) return;
     }
-    Navigator.of(context).pop(ImportResult(moves: moves, mySide: mySide));
+    Navigator.of(context).pop(ImportResult(moves: moves, mySide: mySide, startFen: startFen));
   }
 
   @override
@@ -182,7 +186,7 @@ class _PgnTabState extends State<_PgnTab> with AutomaticKeepAliveClientMixin {
       return;
     }
     if (games.length == 1) {
-      await widget.onImport(games.single.moves, _side);
+      await widget.onImport(games.single.moves, _side, games.single.startFen);
       return;
     }
     final chosen = await showModalBottomSheet<PgnGameInfo>(
@@ -191,7 +195,11 @@ class _PgnTabState extends State<_PgnTab> with AutomaticKeepAliveClientMixin {
       builder: (context) => _GameChoice(games: games),
     );
     if (chosen == null || !mounted) return;
-    await widget.onImport(chosen.moves, _sideOf(white: chosen.white, black: chosen.black) ?? _side);
+    await widget.onImport(
+      chosen.moves,
+      _sideOf(white: chosen.white, black: chosen.black) ?? _side,
+      chosen.startFen,
+    );
   }
 
   @override
@@ -414,7 +422,10 @@ class _SiteTabState extends State<_SiteTab> with AutomaticKeepAliveClientMixin {
           Text('No finished games of standard chess found for "$_searched".')
         else if (games != null)
           for (final game in games)
-            _GameTile(game: game, onTap: () => widget.onImport(game.moves, game.mySide)),
+            _GameTile(
+              game: game,
+              onTap: () => widget.onImport(game.moves, game.mySide, game.startFen),
+            ),
       ],
     );
   }

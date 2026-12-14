@@ -44,6 +44,21 @@ void main() {
     expect(back.mySide, Side.black);
     expect(back.orientation, Side.white);
 
+    expect(back.startFen, isNull);
+
+    // A game from a set-up position keeps its start. A save from before the
+    // board editor, without one, starts from the usual position.
+    const setUp = SavedGame(
+      moves: ['c6d5'],
+      cursor: 1,
+      mySide: Side.black,
+      orientation: Side.black,
+      startFen: '6k1/8/2b5/8/8/8/8/3Q2K1 b - - 0 30',
+    );
+    expect(SavedGame.fromJson(setUp.toJson())!.startFen, setUp.startFen);
+    expect(saved.toJson().containsKey('startFen'), isFalse);
+    expect(SavedGame.fromJson({...saved.toJson(), 'startFen': 42})!.startFen, isNull);
+
     expect(SavedGame.fromJson(null), isNull);
     expect(SavedGame.fromJson('hello'), isNull);
     expect(

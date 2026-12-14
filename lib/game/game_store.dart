@@ -11,10 +11,16 @@ class SavedGame {
     required this.cursor,
     required this.mySide,
     required this.orientation,
+    this.startFen,
   });
 
   /// The moves in UCI notation, from the starting position.
   final List<String> moves;
+
+  /// The position the game starts from as FEN, if it was set up on the board
+  /// editor. Null for the usual starting position, and in saves from before
+  /// the board editor.
+  final String? startFen;
 
   /// How many of [moves] are played on screen.
   final int cursor;
@@ -26,6 +32,7 @@ class SavedGame {
     'cursor': cursor,
     'mySide': mySide.name,
     'orientation': orientation.name,
+    'startFen': ?startFen,
   };
 
   /// Reads what [toJson] wrote. Returns null if [json] is not a saved game.
@@ -41,11 +48,13 @@ class SavedGame {
         orientation == null) {
       return null;
     }
+    final startFen = json['startFen'];
     return SavedGame(
       moves: moves.whereType<String>().toList(),
       cursor: cursor,
       mySide: mySide,
       orientation: orientation,
+      startFen: startFen is String ? startFen : null,
     );
   }
 

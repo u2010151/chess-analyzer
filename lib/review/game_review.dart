@@ -184,13 +184,17 @@ bool _isSameMove(Position position, Move played, String uci) {
 }
 
 /// Each side's accuracy over the game, 0..100, from White's chances of winning
-/// in every position ([whiteWins], starting position first; White moves
-/// first). Null for a side that made no move.
+/// in every position ([whiteWins], starting position first). [firstMover]
+/// made the first move: White, unless the game started from a set-up
+/// position with Black to move. Null for a side that made no move.
 ///
 /// Lichess's method: the mean of the move accuracies, weighted by how much the
 /// chances were swinging around each move (calm positions count less),
 /// averaged with their harmonic mean, which a single blunder pulls down.
-({double? white, double? black}) gameAccuracy(List<double> whiteWins) {
+({double? white, double? black}) gameAccuracy(
+  List<double> whiteWins, {
+  Side firstMover = Side.white,
+}) {
   final n = whiteWins.length;
   if (n < 2) return (white: null, black: null);
   // One window of positions for each move: the first window repeated for the
@@ -205,7 +209,7 @@ bool _isSameMove(Position position, Move played, String uci) {
   final black = <(double, double)>[];
   for (var i = 0; i < n - 1; i++) {
     final weight = _standardDeviation(windows[i]).clamp(0.5, 12.0);
-    final byWhite = i.isEven;
+    final byWhite = i.isEven == (firstMover == Side.white);
     final before = byWhite ? whiteWins[i] : 100 - whiteWins[i];
     final after = byWhite ? whiteWins[i + 1] : 100 - whiteWins[i + 1];
     (byWhite ? white : black).add((moveAccuracy(before, after), weight));
@@ -271,9 +275,10 @@ class GameReview extends ChangeNotifier {
   bool _failed = false;
   bool _disposed = false;
 
-  /// Whether this is a review of [uciMoves], the game's moves in UCI notation.
-  bool isFor(List<String> uciMoves) =>
-      listEquals([for (final m in moves) m.move.uci], uciMoves);
+  /// Whether this is a review of the game that starts from [start] with
+  /// [uciMoves], its moves in UCI notation.
+  bool isFor(Position start, List<String> uciMoves) =>
+      positions.first == start && listEquals([for (final m in moves) m.move.uci], uciMoves);
 
   bool get isRunning => _running;
 
@@ -295,7 +300,10 @@ class GameReview extends ChangeNotifier {
   /// Each side's accuracy, once the whole game is reviewed.
   ({double? white, double? black}) get accuracy {
     if (!isComplete) return (white: null, black: null);
-    return _accuracy ??= gameAccuracy([for (final e in _evals) e!.whiteWin]);
+    return _accuracy ??= gameAccuracy(
+      [for (final e in _evals) e!.whiteWin],
+      firstMover: positions.first.turn,
+    );
   }
 
   /// How many of [side]'s moves got each label so far.

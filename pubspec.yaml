@@ -67,9 +67,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # The knight shown while the app starts (see lib/ui/startup_splash.dart).
   assets:
+    # The knight shown while the app starts (see lib/ui/startup_splash.dart).
     - assets/splash/knight.png
+    # Opening names, built by tool/build_openings.dart.
+    - assets/openings.tsv
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

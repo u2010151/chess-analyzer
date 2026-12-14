@@ -1,12 +1,25 @@
 import 'package:dartchess/dartchess.dart';
 
+import '../game/game_controller.dart' show isUsualStart;
+
 /// A game read from PGN: its moves and what the PGN says about it.
 class PgnGameInfo {
-  const PgnGameInfo({required this.moves, this.white, this.black, this.result, this.date});
+  const PgnGameInfo({
+    required this.moves,
+    this.startFen,
+    this.white,
+    this.black,
+    this.result,
+    this.date,
+  });
 
   /// The moves in UCI notation from the starting position, as
   /// [GameController.restore] takes them.
   final List<String> moves;
+
+  /// The position the game starts from as FEN, when the PGN sets one up.
+  /// Null for the usual starting position.
+  final String? startFen;
 
   /// The players' names, if the PGN gives them.
   final String? white;
@@ -29,8 +42,6 @@ class PgnImportException implements Exception {
   @override
   String toString() => message;
 }
-
-const _startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
 
 /// Reads the games in [text], which may hold one game or several.
 ///
@@ -84,15 +95,8 @@ PgnGameInfo? _read(PgnGame<PgnNodeData> game) {
       !const {'standard', 'chess', 'from position'}.contains(variant.toLowerCase())) {
     throw PgnImportException('This is a $variant game. Only standard chess can be imported.');
   }
-  final fen = headers['FEN']?.trim();
-  if (fen != null && fen.isNotEmpty && fen.split(' ').take(4).join(' ') != _startFen) {
-    throw const PgnImportException(
-      'This game starts from a set-up position. For now the app can only load '
-      'games from the usual starting position.',
-    );
-  }
-
-  Position pos = Chess.initial;
+  final start = _start(headers['FEN']?.trim());
+  Position pos = start;
   final moves = <String>[];
   for (final node in game.moves.mainline()) {
     final move = pos.parseSan(_castlingWithLetters(node.san));
@@ -112,11 +116,28 @@ PgnGameInfo? _read(PgnGame<PgnNodeData> game) {
 
   return PgnGameInfo(
     moves: moves,
+    startFen: isUsualStart(start) ? null : start.fen,
     white: header('White'),
     black: header('Black'),
     result: header('Result'),
     date: header('Date'),
   );
+}
+
+/// The position a game starts from, given the PGN's FEN header if it has one.
+Position _start(String? fen) {
+  if (fen == null || fen.isEmpty) return Chess.initial;
+  try {
+    return Chess.fromSetup(Setup.parseFen(fen));
+  } on FenException {
+    throw const PgnImportException(
+      "The game's starting position (its FEN) can't be read.",
+    );
+  } on PositionSetupException {
+    throw const PgnImportException(
+      "The game's starting position (its FEN) is not a possible chess position.",
+    );
+  }
 }
 
 /// Some programs write castling with zeros ("0-0"); SAN uses the letter O.
