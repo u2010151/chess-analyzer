@@ -8,7 +8,9 @@ import '../engine/engine_service.dart';
 import '../engine/uci.dart';
 import '../game/game_controller.dart';
 import '../game/game_store.dart';
+import '../review/game_review.dart';
 import 'about_page.dart';
+import 'review_page.dart';
 
 const _suggestionArrow = Color(0xCC15781B);
 
@@ -35,6 +37,10 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   late final ChessboardController board;
   Side orientation = Side.white;
 
+  /// The last Game Review, kept while the game stays the same so it opens
+  /// again at once.
+  GameReview? _review;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +60,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   void dispose() {
     game.removeListener(_onGameChanged);
     engine.status.removeListener(_onEngineStatus);
+    _review?.dispose();
     game.dispose();
     board.dispose();
     engine.dispose();
@@ -103,6 +110,38 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     game.reset();
   }
 
+  Future<void> _openReview() async {
+    final previous = _review;
+    final GameReview review;
+    if (previous != null && previous.isFor(game.movesUci)) {
+      review = previous;
+    } else {
+      previous?.dispose();
+      review = _review = GameReview(
+        positions: game.positions,
+        moves: game.moves,
+        evaluate: (fen) => engine.evaluate(
+          fen,
+          depth: reviewDepth,
+          maxTime: reviewMoveTime,
+          threads: burstThreads,
+        ),
+      );
+    }
+    final ply = await Navigator.of(context).push<int>(
+      MaterialPageRoute(
+        builder: (_) => ReviewPage(review: review, mySide: game.mySide, orientation: orientation),
+      ),
+    );
+    if (!mounted) return;
+    // The review paused live analysis.
+    if (ply != null && ply != game.cursor) {
+      game.goTo(ply); // analyses the new position
+    } else {
+      _analyzeCurrent();
+    }
+  }
+
   void _chooseSide(Side side) {
     setState(() => orientation = side);
     game.setMySide(side);
@@ -121,12 +160,18 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
         title: const Text('Chess Analyzer'),
         actions: [
           IconButton(
+            tooltip: 'Review game',
+            icon: const Icon(Icons.query_stats),
+            onPressed: game.moves.isEmpty ? null : _openReview,
+          ),
+          IconButton(
             tooltip: 'Flip board',
             icon: const Icon(Icons.swap_vert),
             onPressed: _flipBoard,
           ),
           PopupMenuButton<String>(
             onSelected: (v) => switch (v) {
+              'review' => _openReview(),
               'new' => _newGame(),
               'white' => _chooseSide(Side.white),
               'black' => _chooseSide(Side.black),
@@ -136,6 +181,11 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
               _ => null,
             },
             itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'review',
+                enabled: game.moves.isNotEmpty,
+                child: const Text('Review game'),
+              ),
               const PopupMenuItem(value: 'new', child: Text('New game')),
               const PopupMenuDivider(),
               CheckedPopupMenuItem(
@@ -188,6 +238,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                         game: game,
                         analysis: current,
                         engineStatus: engine.status,
+                        onReview: _openReview,
                       ),
                     ),
                     _MoveList(game: game),
@@ -266,11 +317,17 @@ class _EvalBar extends StatelessWidget {
 }
 
 class _AnalysisPanel extends StatelessWidget {
-  const _AnalysisPanel({required this.game, required this.analysis, required this.engineStatus});
+  const _AnalysisPanel({
+    required this.game,
+    required this.analysis,
+    required this.engineStatus,
+    required this.onReview,
+  });
 
   final GameController game;
   final Analysis? analysis;
   final ValueNotifier<EngineStatus> engineStatus;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -283,7 +340,20 @@ class _AnalysisPanel extends StatelessWidget {
           : pos.isStalemate
               ? 'Stalemate. The game is a draw.'
               : 'Draw by insufficient material.';
-      return Center(child: Text(text, style: theme.textTheme.titleMedium));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(text, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onReview,
+              icon: const Icon(Icons.query_stats),
+              label: const Text('Review game'),
+            ),
+          ],
+        ),
+      );
     }
 
     return ValueListenableBuilder<EngineStatus>(

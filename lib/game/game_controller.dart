@@ -23,6 +23,9 @@ class GameController extends ChangeNotifier {
   Side mySide = Side.white;
 
   Position get position => _positions[_cursor];
+
+  /// Every position of the game, the starting position first.
+  List<Position> get positions => List.unmodifiable(_positions);
   List<PlayedMove> get moves => List.unmodifiable(_moves);
   int get cursor => _cursor;
   Move? get lastMove => _cursor == 0 ? null : _moves[_cursor - 1].move;

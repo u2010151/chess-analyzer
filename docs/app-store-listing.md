@@ -53,13 +53,13 @@ web access. Expected rating: **4+**.
 ### Promotional text (max 170 characters)
 
 ```text
-Replaying a game or exploring a line? Enter the moves for both sides and get a suggested next move from Stockfish, right on your iPhone. No account, works offline.
+Get Stockfish's suggested next move for any game, then review it: every move labelled from Best to Blunder, with each side's accuracy. No account, works offline.
 ```
 
 ### Description (max 4,000 characters)
 
 ```text
-Chess Analyzer suggests what to play next.
+Chess Analyzer suggests what to play next, and reviews your games move by move.
 
 Enter your move and your opponent's reply on the board, and the app analyzes the new position and recommends your next move. You control both sides, so you can follow a game you're replaying, look back over a game you've played, or explore how a position might develop.
 
@@ -69,6 +69,12 @@ HOW IT WORKS
 • On your turn, a green arrow shows the recommended move, with a one-tap "Play it" button.
 • See the top three candidate lines, each with its evaluation.
 • The evaluation bar shows who stands better at a glance.
+
+GAME REVIEW
+• Review the whole game in one tap: Stockfish checks every move.
+• Each move is labelled Best, Excellent, Good, Inaccuracy, Mistake or Blunder.
+• See each side's accuracy and a graph of how the game swung.
+• Jump straight to your mistakes and see the better move, with the engine's line.
 
 EXPLORE AND REVIEW
 • Step back and forward through the moves of the game.
@@ -122,7 +128,7 @@ Sign-in required: **No**.
 Notes:
 
 ```text
-No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The app makes no network connections.
+No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. After a few moves, tap the chart icon at the top (Review game): Stockfish checks every move, labels it from Best to Blunder and shows each side's accuracy. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The app makes no network connections.
 ```
 
 ## App Privacy

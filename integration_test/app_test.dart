@@ -1,8 +1,11 @@
 // Runs the real app, with the real Stockfish engine, on a device or emulator:
 //   flutter test integration_test -d <device id>
+import 'package:chess_analyzer/game/game_store.dart';
 import 'package:chess_analyzer/main.dart';
+import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:multistockfish/multistockfish.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +23,36 @@ void main() {
     await pumpUntilFound(tester, find.text("Opponent's move"));
     expect(find.textContaining('Best: '), findsNothing);
   });
+
+  testWidgets('Game Review finds the blunder in a saved game', (tester) async {
+    await waitForEngineSlot();
+    await tester.pumpWidget(const ChessAnalyzerApp(
+      saved: SavedGame(
+        moves: ['e2e4', 'e7e5', 'g1f3', 'd8h4', 'f3h4'], // 2... Qh4?? loses the queen
+        cursor: 5,
+        mySide: Side.black,
+        orientation: Side.black,
+      ),
+    ));
+
+    final review = find.byTooltip('Review game');
+    await pumpUntilFound(tester, review.hitTestable());
+    await tester.tap(review);
+    await pumpUntilFound(tester, find.textContaining('Tap Next mistake'));
+
+    await tester.tap(find.text('Next mistake'));
+    await pumpUntilFound(tester, find.text('?? Blunder'));
+    expect(find.text('2… Qh4'), findsOneWidget);
+  });
+}
+
+/// Only one Stockfish can run at a time: waits for the previous test's engine
+/// to finish shutting down.
+Future<void> waitForEngineSlot() async {
+  final deadline = DateTime.now().add(const Duration(seconds: 10));
+  while (Stockfish.debugLiveEngines.isNotEmpty && DateTime.now().isBefore(deadline)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
 }
 
 /// Pumps real frames until [finder] matches; the engine runs in real time.
