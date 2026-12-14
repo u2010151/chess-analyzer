@@ -5,6 +5,7 @@ import 'package:chess_analyzer/main.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multistockfish/multistockfish.dart';
 
 void main() {
@@ -40,6 +41,25 @@ void main() {
     await tester.tap(review);
     await pumpUntilFound(tester, find.textContaining('Tap Next mistake'));
 
+    await tester.tap(find.text('Next mistake'));
+    await pumpUntilFound(tester, find.text('?? Blunder'));
+    expect(find.text('2… Qh4'), findsOneWidget);
+  });
+
+  testWidgets('a pasted game is imported and opens in Game Review', (tester) async {
+    await waitForEngineSlot();
+    await tester.pumpWidget(const ChessAnalyzerApp());
+
+    final importLink = find.text('Import a game');
+    await pumpUntilFound(tester, importLink.hitTestable());
+    await tester.tap(importLink);
+    await pumpUntilFound(tester, find.text('Import game'));
+
+    await tester.enterText(find.byType(TextField), '1. e4 e5 2. Nf3 Qh4 3. Nxh4');
+    await tester.tap(find.text('Black'));
+    await tester.tap(find.text('Import'));
+
+    await pumpUntilFound(tester, find.textContaining('Tap Next mistake'));
     await tester.tap(find.text('Next mistake'));
     await pumpUntilFound(tester, find.text('?? Blunder'));
     expect(find.text('2… Qh4'), findsOneWidget);

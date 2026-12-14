@@ -1,8 +1,10 @@
 # Chess Analyzer
 
 A chess analyzer for iOS and Android. Enter the moves of a game for both
-sides on an interactive board, and the app suggests your next move. All
-analysis runs on the device with Stockfish.
+sides on an interactive board, and the app suggests your next move. Game
+Review labels every move of a game from Best to Blunder, and games can be
+imported from PGN, Lichess or Chess.com. All analysis runs on the device with
+Stockfish; the app goes online only to fetch games from Lichess or Chess.com.
 
 ## Development
 

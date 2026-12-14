@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only for Import game: fetching a player's games from Lichess or Chess.com. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Chess Analyzer"
         android:name="${applicationName}"

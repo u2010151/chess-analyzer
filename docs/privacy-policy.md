@@ -5,7 +5,7 @@ saving or sending any data, e.g. if you add accounts, cloud sync, analytics or a
 
 # Chess Analyzer Privacy Policy
 
-**Effective date:** 13 December 2026
+**Effective date:** 14 December 2026
 
 This policy explains how the Chess Analyzer app ("the app") for iPhone and
 Android handles your information. The app is made by Mudassar ("we",
@@ -14,8 +14,8 @@ Android handles your information. The app is made by Mudassar ("we",
 ## Summary
 
 Chess Analyzer does not collect, store or share any personal information. It
-has no accounts, no ads, no analytics and no tracking, and it does not connect
-to the internet.
+has no accounts, no ads, no analytics and no tracking. It connects to the
+internet only when you ask it to import your games from Lichess or Chess.com.
 
 ## Information the app collects
 
@@ -35,15 +35,38 @@ own private storage on your device. Starting a new game replaces it, and
 uninstalling the app deletes it. Your device may include it in its own backups,
 such as iCloud or Google backups, which are under your control.
 
+Games you paste in PGN are read on your device.
+
+## Importing games from Lichess or Chess.com
+
+If you use Import game with a Lichess or Chess.com username, the app sends
+that username over an encrypted connection to lichess.org or chess.com and
+downloads that player's recent public games. The request goes straight from
+your device to that site, and nothing is sent to us. Apart from the username,
+the app sends nothing about you: not your games and not your analysis.
+
+Like any website, the site receives your device's IP address with the request
+and handles it under its own privacy policy: https://lichess.org/privacy for
+Lichess and https://www.chess.com/legal/privacy for Chess.com.
+
+The app remembers the last username you used on each site in its private
+storage on your device, so you don't have to type it again. Uninstalling the
+app deletes it.
+
+Chess Analyzer is not affiliated with Lichess or Chess.com.
+
 ## Internet access
 
-The app does not make network connections. It works fully offline.
+The app connects to the internet only when you import games from Lichess or
+Chess.com, as described above. Everything else, including the analysis and
+Game Review, works offline.
 
 ## Third parties
 
 The app contains no third-party advertising, analytics or tracking software.
-The open-source components it includes (Stockfish, chessground and dartchess)
-run on your device and do not collect or send data.
+The open-source components it includes (Stockfish, chessground, dartchess and
+Dart's http library) run on your device and do not collect data. The app
+contacts Lichess or Chess.com only when you import games, as described above.
 
 ## Information from Apple and Google
 

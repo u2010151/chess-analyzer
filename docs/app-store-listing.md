@@ -76,6 +76,11 @@ GAME REVIEW
 • See each side's accuracy and a graph of how the game swung.
 • Jump straight to your mistakes and see the better move, with the engine's line.
 
+IMPORT YOUR GAMES
+• Paste a game in PGN, the format chess sites and apps use to share games.
+• Or enter your Lichess or Chess.com username and pick one of your recent finished games.
+• The imported game opens straight in Game Review.
+
 EXPLORE AND REVIEW
 • Step back and forward through the moves of the game.
 • Go back to any move and try something different. The app analyzes the new line straight away.
@@ -87,7 +92,7 @@ POWERED BY STOCKFISH
 The analysis comes from Stockfish 19, one of the strongest chess engines in the world, running directly on your iPhone.
 
 PRIVATE AND OFFLINE
-• Works without an internet connection.
+• Analysis and Game Review work without an internet connection. Only importing from Lichess or Chess.com goes online.
 • No account, no sign-up, no ads, no tracking.
 • Your games stay on your device.
 
@@ -95,19 +100,22 @@ OPEN SOURCE
 Chess Analyzer is open-source software released under the GNU General Public License v3. Source code: https://github.com/u2010151/chess-analyzer
 
 FAIR PLAY
-Chess Analyzer is for studying and reviewing games. Using it during a game you are playing breaks the fair-play rules of chess sites, clubs and tournaments.
+Chess Analyzer is for studying and reviewing games. Using it during a game you are playing breaks the fair-play rules of chess sites, clubs and tournaments. Only finished games can be fetched from Lichess and Chess.com.
+
+Chess Analyzer is not affiliated with Lichess or Chess.com.
 ```
 
 ### Keywords (max 100 characters)
 
 ```text
-best,move,next,engine,analysis,analyse,evaluation,position,board,opening,review,study,offline,hint
+best,move,next,engine,analysis,analyse,evaluation,position,board,opening,review,study,offline,pgn
 ```
 
 Words in the app name ("chess", "analyzer") are already searchable, so they
-are not repeated. "Stockfish" is left out on purpose: Apple rejects keywords
-that use other products' names, though the description may say what powers the
-app.
+are not repeated. "Stockfish", "Lichess" and "Chess.com" are left out on
+purpose: Apple rejects keywords that use other products' names. The
+description may still say what powers the app and where games can be imported
+from.
 
 ### Support URL
 
@@ -128,14 +136,24 @@ Sign-in required: **No**.
 Notes:
 
 ```text
-No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. After a few moves, tap the chart icon at the top (Review game): Stockfish checks every move, labels it from Best to Blunder and shows each side's accuracy. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The app makes no network connections.
+No account or sign-in is needed. On first launch the board opens at the starting position with White to move, and a green arrow shows the suggested move. Tap a white piece and then a destination square to move it, then do the same with a black piece to enter the opponent's reply; a new suggestion appears for White. Use the ⋯ menu to switch to "I play Black", start a new game, or open About & licences. After a few moves, tap the chart icon at the top (Review game): Stockfish checks every move, labels it from Best to Blunder and shows each side's accuracy. All analysis runs on the device with the open-source Stockfish engine (GPL-3.0). The app remembers the current game when it is closed. The only feature that uses the internet is Import game (⋯ menu): paste any PGN, or open the Lichess tab and enter a public username such as thibault, or the Chess.com tab with MagnusCarlsen, then tap a game. It opens straight in Game Review. Only finished games are listed.
 ```
 
 ## App Privacy
 
 - Privacy policy URL: https://github.com/u2010151/chess-analyzer/blob/main/docs/privacy-policy.md
 - "Do you or your third-party partners collect data from this app?": **No**.
-  The App Store will show **Data Not Collected**.
+  The App Store will show **Data Not Collected**. Import game sends a username
+  straight to Lichess or Chess.com, only when the user asks, to fetch that
+  player's public games. The developer never receives it, and neither site has
+  code in the app, so by Apple's definitions nothing is collected. Recheck this
+  answer if the app ever sends data to a server of its own.
+- Google Play's Data safety form counts data the app sends off the device even
+  to another company's service, unless an exemption applies. The username is
+  sent only at the user's request, to fetch public games; check Google's
+  current Data safety help on user-initiated transfers before answering. If you
+  declare it: Personal info → User IDs, collected but not shared, optional,
+  for App functionality.
 - Tracking: **No**.
 
 ## Also needed in App Store Connect

@@ -10,6 +10,7 @@ import '../game/game_controller.dart';
 import '../game/game_store.dart';
 import '../review/game_review.dart';
 import 'about_page.dart';
+import 'import_page.dart';
 import 'review_page.dart';
 
 const _suggestionArrow = Color(0xCC15781B);
@@ -142,6 +143,22 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     }
   }
 
+  /// Brings in a game from PGN, Lichess or Chess.com and opens it in Game
+  /// Review.
+  Future<void> _importGame() async {
+    final imported = await Navigator.of(context).push<ImportResult>(
+      MaterialPageRoute(
+        builder: (_) => ImportPage(mySide: game.mySide, replacesGame: game.moves.isNotEmpty),
+      ),
+    );
+    if (imported == null || !mounted) return;
+    orientation = imported.mySide;
+    game.mySide = imported.mySide;
+    // Shows the final position, analyses it and saves the game.
+    game.restore(imported.moves, cursor: imported.moves.length);
+    await _openReview();
+  }
+
   void _chooseSide(Side side) {
     setState(() => orientation = side);
     game.setMySide(side);
@@ -173,6 +190,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
             onSelected: (v) => switch (v) {
               'review' => _openReview(),
               'new' => _newGame(),
+              'import' => _importGame(),
               'white' => _chooseSide(Side.white),
               'black' => _chooseSide(Side.black),
               'about' => Navigator.of(context).push(
@@ -187,6 +205,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                 child: const Text('Review game'),
               ),
               const PopupMenuItem(value: 'new', child: Text('New game')),
+              const PopupMenuItem(value: 'import', child: Text('Import game')),
               const PopupMenuDivider(),
               CheckedPopupMenuItem(
                 value: 'white',
@@ -241,7 +260,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                         onReview: _openReview,
                       ),
                     ),
-                    _MoveList(game: game),
+                    _MoveList(game: game, onImport: _importGame),
                     _NavBar(game: game),
                   ],
                 );
@@ -447,9 +466,12 @@ class _LineTile extends StatelessWidget {
 }
 
 class _MoveList extends StatefulWidget {
-  const _MoveList({required this.game});
+  const _MoveList({required this.game, required this.onImport});
 
   final GameController game;
+
+  /// Opens Import game; offered while the board is empty.
+  final VoidCallback onImport;
 
   @override
   State<_MoveList> createState() => _MoveListState();
@@ -480,9 +502,15 @@ class _MoveListState extends State<_MoveList> {
     final moves = game.moves;
     final theme = Theme.of(context);
     if (moves.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 40,
-        child: Center(child: Text('Make the first move on the board.')),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Make the first move, or'),
+            TextButton(onPressed: widget.onImport, child: const Text('Import a game')),
+          ],
+        ),
       );
     }
     return SizedBox(

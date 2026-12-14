@@ -9,3 +9,8 @@ const appName = 'Chess Analyzer';
 /// chessground, dartchess), so its own source must be published and linked
 /// from inside the app. Set this to the public repository URL.
 const sourceCodeUrl = 'https://github.com/u2010151/chess-analyzer';
+
+/// How the app names itself to Lichess and Chess.com when fetching games.
+/// Both sites require apps to identify themselves and may refuse requests
+/// that don't.
+const httpUserAgent = 'ChessAnalyzer/1.0';
