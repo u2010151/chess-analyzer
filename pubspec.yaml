@@ -53,6 +53,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -65,10 +66,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  # The knight shown while the app starts (see lib/ui/startup_splash.dart).
+  assets:
+    - assets/splash/knight.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -104,3 +104,19 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   adaptive_icon_background: "#15781B"
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+
+# Launch screen shown by iOS and Android before Flutter starts. It must look
+# exactly like the first frame of lib/ui/startup_splash.dart (same green, same
+# knight at 128 points), so the hand-over is invisible. After changing it run
+# `dart run flutter_native_splash:create`.
+flutter_native_splash:
+  color: "#15781B"
+  image: assets/splash/knight.png # 512 px = 128 points at 4x
+  android_12:
+    color: "#15781B"
+    image: assets/splash/android12.png # 1152 px canvas, same 512 px knight
+  # Without this the generator deletes the portrait lock from AndroidManifest.xml.
+  android_screen_orientation: portrait
+  ios: true
+  android: true
+  web: false

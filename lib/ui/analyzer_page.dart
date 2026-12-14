@@ -13,13 +13,17 @@ import 'about_page.dart';
 const _suggestionArrow = Color(0xCC15781B);
 
 class AnalyzerPage extends StatefulWidget {
-  const AnalyzerPage({super.key, this.store, this.saved});
+  const AnalyzerPage({super.key, this.store, this.saved, this.onReady});
 
   /// Where the game is saved after every change. Null means it is not saved.
   final GameStore? store;
 
   /// The game to continue, as saved the last time the app ran.
   final SavedGame? saved;
+
+  /// Called once, when the engine has started (or failed to), so the launch
+  /// screen can step aside.
+  final VoidCallback? onReady;
 
   @override
   State<AnalyzerPage> createState() => _AnalyzerPageState();
@@ -41,6 +45,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     }
     board = ChessboardController(game: _gameData());
     game.addListener(_onGameChanged);
+    engine.status.addListener(_onEngineStatus);
     engine.start();
     _analyzeCurrent();
   }
@@ -48,6 +53,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   @override
   void dispose() {
     game.removeListener(_onGameChanged);
+    engine.status.removeListener(_onEngineStatus);
     game.dispose();
     board.dispose();
     engine.dispose();
@@ -64,6 +70,12 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
       kingSquareInCheck: pos.isCheck ? pos.board.kingOf(pos.turn) : null,
       validMoves: makeLegalMoves(pos),
     );
+  }
+
+  void _onEngineStatus() {
+    if (engine.status.value == EngineStatus.starting) return;
+    engine.status.removeListener(_onEngineStatus);
+    widget.onReady?.call();
   }
 
   void _onGameChanged() {

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_info.dart';
 import 'game/game_store.dart';
 import 'ui/analyzer_page.dart';
+import 'ui/startup_splash.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,9 +24,11 @@ Future<void> main() async {
     );
   });
   // Continue the game from last time before the first frame, so the board
-  // never flashes the starting position.
+  // never flashes the starting position. The native launch screen stays up
+  // meanwhile, and the knight is decoded so the Flutter launch screen can take
+  // over from it seamlessly.
   final store = GameStore();
-  final saved = await store.load();
+  final (saved, _) = await (store.load(), precacheSplashLogo()).wait;
   runApp(ChessAnalyzerApp(store: store, saved: saved));
 }
 
@@ -47,7 +52,9 @@ class ChessAnalyzerApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: AnalyzerPage(store: store, saved: saved),
+      home: StartupSplash(
+        builder: (context, onReady) => AnalyzerPage(store: store, saved: saved, onReady: onReady),
+      ),
     );
   }
 }

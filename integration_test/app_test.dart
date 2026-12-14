@@ -13,6 +13,8 @@ void main() {
 
     await pumpUntilFound(tester, find.textContaining('Best: '));
     expect(find.text('Your move'), findsOneWidget);
+    // Wait for the launch screen to fade away before tapping.
+    await pumpUntilFound(tester, find.text('Play it').hitTestable());
 
     await tester.tap(find.text('Play it'));
     await pumpUntilFound(tester, find.text("Opponent's move"));
